@@ -17,7 +17,7 @@ object StaticBinding {
 
   /** Parses a [[JsValue]] from a stream (assuming UTF-8). */
   def parseJsValue(stream: java.io.InputStream): JsValue = {
-    var in: InputStreamReader = null
+    var in: InputStreamReader | Null = null
 
     try {
       in = new java.io.InputStreamReader(stream, "UTF-8")
@@ -26,7 +26,7 @@ object StaticBinding {
 
       @annotation.tailrec
       def read(): String = {
-        val r = in.read(buf, 0, 1024)
+        val r = in.nn.read(buf, 0, 1024)
 
         if (r == 1024) {
           acc ++= buf
@@ -115,7 +115,7 @@ object StaticBinding {
   }
 
   @inline private def fromString(s: String, escapeNonASCII: Boolean): String =
-    if (!escapeNonASCII) JSON.stringify(s, null) else escapeStr(JSON.stringify(s, null))
+    if (!escapeNonASCII) JSON.stringify(s) else escapeStr(JSON.stringify(s))
 
   private def anyToJsValue(raw: Any): JsValue = raw match {
     case null           => JsNull

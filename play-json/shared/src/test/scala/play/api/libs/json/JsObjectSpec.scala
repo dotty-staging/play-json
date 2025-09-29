@@ -255,7 +255,7 @@ class JsObjectSpec extends AnyWordSpec with Matchers {
     "accept null fields when calling Json.obj" in {
       val originalObj = Json.obj(
         "field1" -> null,
-        "field2" -> (null: String),
+        "field2" -> (null.asInstanceOf[String]),
         "field3" -> JsNull
       )
       val expected = """{"field1":null,"field2":null,"field3":null}"""
@@ -267,7 +267,7 @@ class JsObjectSpec extends AnyWordSpec with Matchers {
       val originalObj = Json.obj(
         "arrayWithNulls" -> Json.arr(
           null,
-          (null: String),
+          (null.asInstanceOf[String]),
           JsNull
         )
       )

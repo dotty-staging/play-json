@@ -247,7 +247,7 @@ private[jackson] class PlayDeserializers(parserSettings: JsonParserSettings) ext
 
 private[jackson] class PlaySerializers(parserSettings: JsonParserSettings) extends Serializers.Base {
   override def findSerializer(config: SerializationConfig, javaType: JavaType, beanDesc: BeanDescription) = {
-    val ser: Object = if (classOf[JsValue].isAssignableFrom(beanDesc.getBeanClass)) {
+    val ser: Object | Null = if (classOf[JsValue].isAssignableFrom(beanDesc.getBeanClass)) {
       new JsValueSerializer(parserSettings)
     } else {
       null

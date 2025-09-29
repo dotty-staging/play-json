@@ -156,10 +156,10 @@ sealed trait JsonFacade {
    *
    * @param fields the object fields specified as pairs of name and value
    */
-  def obj(fields: (String, Json.JsValueWrapper)*): JsObject
+  def obj(fields: (String, Json.JsValueWrapper | Null)*): JsObject
 
   /** Returns a [[JsArray]] with given items. */
-  def arr(items: Json.JsValueWrapper*): JsArray
+  def arr(items: (Json.JsValueWrapper | Null)*): JsArray
 }
 
 /**
@@ -224,11 +224,11 @@ object Json extends JsonFacade with JsMacros with JsValueMacros {
   implicit def toJsFieldJsValueWrapper[T](field: T)(implicit w: Writes[T]): JsValueWrapper =
     JsValueWrapperImpl(w.writes(field))
 
-  def obj(fields: (String, JsValueWrapper)*): JsObject = JsObject(fields.map(f => (f._1, unwrap(f._2))))
-  def arr(items: JsValueWrapper*): JsArray             = JsArray(items.iterator.map(unwrap).toArray[JsValue])
+  def obj(fields: (String, JsValueWrapper | Null)*): JsObject = JsObject(fields.map(f => (f._1, unwrap(f._2))))
+  def arr(items: (JsValueWrapper | Null)*): JsArray             = JsArray(items.iterator.map(unwrap).toArray[JsValue])
 
   // Passed nulls will typecheck without needing the implicit conversion, so they need to checked at runtime
-  private def unwrap(wrapper: JsValueWrapper) = wrapper match {
+  private def unwrap(wrapper: JsValueWrapper | Null) = wrapper match {
     case null                      => JsNull
     case JsValueWrapperImpl(value) => value
   }
@@ -293,9 +293,9 @@ object Json extends JsonFacade with JsMacros with JsValueMacros {
 
     @inline def fromJson[T](json: JsValue)(implicit fjs: Reads[T]): JsResult[T] = Json.fromJson[T](json)
 
-    @inline def obj(fields: (String, JsValueWrapper)*): JsObject = Json.obj(fields: _*)
+    @inline def obj(fields: (String, JsValueWrapper | Null)*): JsObject = Json.obj(fields: _*)
 
-    @inline def arr(items: JsValueWrapper*): JsArray = Json.arr(items: _*)
+    @inline def arr(items: (JsValueWrapper | Null)*): JsArray = Json.arr(items: _*)
   }
 
   /**
